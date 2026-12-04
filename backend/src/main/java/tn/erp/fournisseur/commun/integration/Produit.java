@@ -45,6 +45,11 @@ public class Produit {
         this.stockActuel = this.stockActuel + quantite;
     }
 
+    /** Sortie de stock (simulation des modules Ventes / Production) : appelée uniquement par StockService. */
+    void retirerDuStock(int quantite) {
+        this.stockActuel = this.stockActuel - quantite;
+    }
+
     /** Stock bas : stock_actuel <= seuil_reappro. */
     public boolean estEnAlerte() {
         return stockActuel <= seuilReappro;

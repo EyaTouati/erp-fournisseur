@@ -67,7 +67,7 @@ body {
 }
 
 .carte-stat {
-  border-left: 4px solid var(--bs-primary) !important;
+  border-left: 4px solid var(--bs-primary);
 }
 
 .carte-stat .valeur {

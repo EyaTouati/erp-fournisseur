@@ -37,6 +37,9 @@ public class EcritureComptable {
         this.dateEcriture = LocalDateTime.now();
     }
 
+    /** Accusé de réception renvoyé par le module Comptabilité (simulé) : ECR-00012. */
+    public String getNumero() { return id == null ? null : String.format("ECR-%05d", id); }
+
     public Long getId() { return id; }
     public String getType() { return type; }
     public Long getReferenceId() { return referenceId; }

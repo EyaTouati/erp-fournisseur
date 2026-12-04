@@ -9,6 +9,7 @@ import routesA from './pages/a/routesA'
 import routesB from './pages/b/routesB'
 import routesC from './pages/c/routesC'
 import routesD from './pages/d/routesD'
+import Integration from './pages/integration/Integration'
 
 function MiseEnPage({ children }) {
   const { user } = useAuth()
@@ -33,6 +34,9 @@ export default function App() {
               {routesB}
               {routesC}
               {routesD}
+              <Route path="/integration" element={
+                <RouteProtegee roles={['DIRECTEUR', 'MAGASINIER', 'COMPTABLE']}><Integration /></RouteProtegee>
+              } />
             </Routes>
           </MiseEnPage>
         </NotificationProvider>

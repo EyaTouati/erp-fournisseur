@@ -26,4 +26,10 @@ public class ComptaService {
         }
         return ecritures.save(new EcritureComptable(type, referenceId, montant));
     }
+
+    /** Journal des écritures envoyées au module Comptabilité, de la plus récente à la plus ancienne. */
+    @Transactional(readOnly = true)
+    public java.util.List<EcritureComptable> journal() {
+        return ecritures.findAllByOrderByIdDesc();
+    }
 }
