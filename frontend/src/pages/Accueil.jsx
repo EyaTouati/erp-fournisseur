@@ -2,6 +2,7 @@ import { Card, Col, Row } from 'react-bootstrap'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../components/AuthContext'
 import menuItems from '../components/menuConfig'
+import menuCommun from '../components/menuCommun'
 import { PageEnTete } from '../components/ui'
 
 const DESCRIPTIONS = {
@@ -15,11 +16,12 @@ const DESCRIPTIONS = {
   '/d/factures': 'Saisie des factures et concordance à trois',
   '/d/litiges': 'Écarts entre commande, réception et facture',
   '/d/tableau-de-bord': 'Montants à payer, en litige et payés',
+  '/integration': 'Échanges simulés avec les modules Stock et Comptabilité',
 }
 
 export default function Accueil() {
   const { user } = useAuth()
-  const liens = menuItems.filter(i => i.roles.includes(user.role))
+  const liens = [...menuItems, ...menuCommun].filter(i => i.roles.includes(user.role))
 
   return (
     <>
