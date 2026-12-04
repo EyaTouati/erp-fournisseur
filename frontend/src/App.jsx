@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { AuthProvider, useAuth } from './components/AuthContext'
+import { NotificationProvider } from './components/ui'
 import RouteProtegee from './components/RouteProtegee'
 import Menu from './components/Menu'
 import Login from './pages/Login'
@@ -14,7 +15,7 @@ function MiseEnPage({ children }) {
   return (
     <>
       {user && <Menu />}
-      {children}
+      <main className={user ? 'container page' : ''}>{children}</main>
     </>
   )
 }
@@ -23,16 +24,18 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <MiseEnPage>
-          <Routes>
-            <Route path="/login" element={<Login />} />
-            <Route path="/" element={<RouteProtegee><Accueil /></RouteProtegee>} />
-            {routesA}
-            {routesB}
-            {routesC}
-            {routesD}
-          </Routes>
-        </MiseEnPage>
+        <NotificationProvider>
+          <MiseEnPage>
+            <Routes>
+              <Route path="/login" element={<Login />} />
+              <Route path="/" element={<RouteProtegee><Accueil /></RouteProtegee>} />
+              {routesA}
+              {routesB}
+              {routesC}
+              {routesD}
+            </Routes>
+          </MiseEnPage>
+        </NotificationProvider>
       </AuthProvider>
     </BrowserRouter>
   )
