@@ -9,8 +9,9 @@ public class LigneFacture {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "facture_id", nullable = false)
-    private Long factureId;
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "facture_id")
+    private Facture facture;
 
     @Column(name = "produit_id", nullable = false)
     private Long produitId;
@@ -21,14 +22,19 @@ public class LigneFacture {
     @Column(name = "prix_unitaire", nullable = false, precision = 12, scale = 3)
     private BigDecimal prixUnitaire;
 
+    protected LigneFacture() { }
+
+    public LigneFacture(Long produitId, Integer quantite, BigDecimal prixUnitaire) {
+        this.produitId = produitId;
+        this.quantite = quantite;
+        this.prixUnitaire = prixUnitaire;
+    }
+
+    void setFacture(Facture facture) { this.facture = facture; }
+
     public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-    public Long getFactureId() { return factureId; }
-    public void setFactureId(Long factureId) { this.factureId = factureId; }
+    public Facture getFacture() { return facture; }
     public Long getProduitId() { return produitId; }
-    public void setProduitId(Long produitId) { this.produitId = produitId; }
     public Integer getQuantite() { return quantite; }
-    public void setQuantite(Integer quantite) { this.quantite = quantite; }
     public BigDecimal getPrixUnitaire() { return prixUnitaire; }
-    public void setPrixUnitaire(BigDecimal prixUnitaire) { this.prixUnitaire = prixUnitaire; }
 }

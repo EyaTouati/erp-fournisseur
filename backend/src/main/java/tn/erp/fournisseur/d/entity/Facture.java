@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "facture")
@@ -28,25 +30,39 @@ public class Facture {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
-    private StatutFacture statut = StatutFacture.RECUE;
+    private StatutFacture statut;
 
     @Column(name = "date_enregistrement")
-    private LocalDateTime dateEnregistrement = LocalDateTime.now();
+    private LocalDateTime dateEnregistrement;
+
+    @OneToMany(mappedBy = "facture", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<LigneFacture> lignes = new ArrayList<>();
+
+    protected Facture() { }
+
+    public Facture(Long fournisseurId, Long commandeId, String numero,
+                   LocalDate dateFacture, BigDecimal montant) {
+        this.fournisseurId = fournisseurId;
+        this.commandeId = commandeId;
+        this.numero = numero;
+        this.dateFacture = dateFacture;
+        this.montant = montant;
+        this.statut = StatutFacture.RECUE;
+        this.dateEnregistrement = LocalDateTime.now();
+    }
+
+    public void ajouterLigne(LigneFacture l) { l.setFacture(this); lignes.add(l); }
+    public void viderLignes() { lignes.clear(); }
 
     public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
     public Long getFournisseurId() { return fournisseurId; }
-    public void setFournisseurId(Long fournisseurId) { this.fournisseurId = fournisseurId; }
     public Long getCommandeId() { return commandeId; }
-    public void setCommandeId(Long commandeId) { this.commandeId = commandeId; }
     public String getNumero() { return numero; }
-    public void setNumero(String numero) { this.numero = numero; }
     public LocalDate getDateFacture() { return dateFacture; }
-    public void setDateFacture(LocalDate dateFacture) { this.dateFacture = dateFacture; }
     public BigDecimal getMontant() { return montant; }
     public void setMontant(BigDecimal montant) { this.montant = montant; }
     public StatutFacture getStatut() { return statut; }
     public void setStatut(StatutFacture statut) { this.statut = statut; }
     public LocalDateTime getDateEnregistrement() { return dateEnregistrement; }
-    public void setDateEnregistrement(LocalDateTime dateEnregistrement) { this.dateEnregistrement = dateEnregistrement; }
+    public List<LigneFacture> getLignes() { return lignes; }
 }

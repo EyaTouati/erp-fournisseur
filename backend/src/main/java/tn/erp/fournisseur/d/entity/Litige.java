@@ -9,32 +9,41 @@ public class Litige {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "facture_id", nullable = false)
-    private Long factureId;
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "facture_id")
+    private Facture facture;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 255)
     private String motif;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
-    private StatutLitige statut = StatutLitige.OUVERT;
+    private StatutLitige statut;
 
     @Column(name = "date_ouverture")
-    private LocalDateTime dateOuverture = LocalDateTime.now();
+    private LocalDateTime dateOuverture;
 
     @Column(name = "date_resolution")
     private LocalDateTime dateResolution;
 
+    protected Litige() { }
+
+    public Litige(Facture facture, String motif) {
+        this.facture = facture;
+        this.motif = motif;
+        this.statut = StatutLitige.OUVERT;
+        this.dateOuverture = LocalDateTime.now();
+    }
+
+    public void resoudre() {
+        this.statut = StatutLitige.RESOLU;
+        this.dateResolution = LocalDateTime.now();
+    }
+
     public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-    public Long getFactureId() { return factureId; }
-    public void setFactureId(Long factureId) { this.factureId = factureId; }
+    public Facture getFacture() { return facture; }
     public String getMotif() { return motif; }
-    public void setMotif(String motif) { this.motif = motif; }
     public StatutLitige getStatut() { return statut; }
-    public void setStatut(StatutLitige statut) { this.statut = statut; }
     public LocalDateTime getDateOuverture() { return dateOuverture; }
-    public void setDateOuverture(LocalDateTime dateOuverture) { this.dateOuverture = dateOuverture; }
     public LocalDateTime getDateResolution() { return dateResolution; }
-    public void setDateResolution(LocalDateTime dateResolution) { this.dateResolution = dateResolution; }
 }

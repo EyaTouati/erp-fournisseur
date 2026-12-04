@@ -10,8 +10,9 @@ public class Paiement {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "facture_id", nullable = false)
-    private Long factureId;
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "facture_id")
+    private Facture facture;
 
     @Column(nullable = false, precision = 12, scale = 3)
     private BigDecimal montant;
@@ -19,8 +20,9 @@ public class Paiement {
     @Column(name = "date_paiement", nullable = false)
     private LocalDate datePaiement;
 
+    @Enumerated(EnumType.STRING)
     @Column(length = 20)
-    private String mode;
+    private ModePaiement mode;
 
     @Column(length = 50)
     private String reference;
@@ -28,18 +30,23 @@ public class Paiement {
     @Column(name = "paye_par", nullable = false, length = 50)
     private String payePar;
 
+    protected Paiement() { }
+
+    public Paiement(Facture facture, BigDecimal montant, LocalDate datePaiement,
+                    ModePaiement mode, String reference, String payePar) {
+        this.facture = facture;
+        this.montant = montant;
+        this.datePaiement = datePaiement;
+        this.mode = mode;
+        this.reference = reference;
+        this.payePar = payePar;
+    }
+
     public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-    public Long getFactureId() { return factureId; }
-    public void setFactureId(Long factureId) { this.factureId = factureId; }
+    public Facture getFacture() { return facture; }
     public BigDecimal getMontant() { return montant; }
-    public void setMontant(BigDecimal montant) { this.montant = montant; }
     public LocalDate getDatePaiement() { return datePaiement; }
-    public void setDatePaiement(LocalDate datePaiement) { this.datePaiement = datePaiement; }
-    public String getMode() { return mode; }
-    public void setMode(String mode) { this.mode = mode; }
+    public ModePaiement getMode() { return mode; }
     public String getReference() { return reference; }
-    public void setReference(String reference) { this.reference = reference; }
     public String getPayePar() { return payePar; }
-    public void setPayePar(String payePar) { this.payePar = payePar; }
 }
