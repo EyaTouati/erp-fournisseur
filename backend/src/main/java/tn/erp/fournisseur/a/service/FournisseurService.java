@@ -114,6 +114,14 @@ public class FournisseurService {
         return trouverEntite(fournisseurId).getStatut() == StatutFournisseur.ACTIF;
     }
 
+    /** Contrat pour C et D : nom affiché dans les commandes et les factures. */
+    @Transactional(readOnly = true)
+    public String nomFournisseur(Long fournisseurId) {
+        return fournisseurs.findById(fournisseurId)
+                .map(Fournisseur::getNom)
+                .orElse("Fournisseur " + fournisseurId);
+    }
+
     @Transactional
     public void enregistrerEvaluation(Long fournisseurId, Long commandeId, int noteDelai, int noteQualite,
                                       int notePrix, String evaluateur) {

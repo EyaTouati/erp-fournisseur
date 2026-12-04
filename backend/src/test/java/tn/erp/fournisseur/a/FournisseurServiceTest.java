@@ -127,4 +127,18 @@ class FournisseurServiceTest {
         assertEquals(1, resultat.size());
         assertEquals("Kingston", resultat.get(0).getNom());
     }
+
+    @Test
+    void nomFournisseurRenvoieLeNom() {
+        when(fournisseurs.findById(1L)).thenReturn(Optional.of(fournisseur(1L, "Kingston")));
+
+        assertEquals("Kingston", service.nomFournisseur(1L));
+    }
+
+    @Test
+    void nomFournisseurInconnuNePlantePas() {
+        when(fournisseurs.findById(99L)).thenReturn(Optional.empty());
+
+        assertEquals("Fournisseur 99", service.nomFournisseur(99L));
+    }
 }
