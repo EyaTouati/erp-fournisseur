@@ -195,7 +195,11 @@ public class CommandeService {
     public List<Commande> commandesAFacturer() {
         return commandes.findByStatutOrderByIdDesc(StatutCommande.RECUE);
     }
-
+    /** Pour D : lire une commande quel que soit son statut. */
+    @Transactional(readOnly = true)
+    public Commande getCommande(Long commandeId) {
+        return trouver(commandeId);
+    }
     // ---------- outils ----------
 
     private Commande trouver(Long id) {
