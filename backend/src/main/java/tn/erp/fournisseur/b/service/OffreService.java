@@ -1,12 +1,15 @@
 package tn.erp.fournisseur.b.service;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tn.erp.fournisseur.a.service.FournisseurService;
 import tn.erp.fournisseur.b.dto.OffreCreationDto;
 import tn.erp.fournisseur.b.dto.OffreDto;
+import tn.erp.fournisseur.b.entity.DemandeAchat;
 import tn.erp.fournisseur.b.entity.DemandePrix;
 import tn.erp.fournisseur.b.entity.Offre;
 import tn.erp.fournisseur.b.entity.StatutDemandePrix;
@@ -15,6 +18,8 @@ import tn.erp.fournisseur.b.repository.DemandePrixRepository;
 import tn.erp.fournisseur.b.repository.OffreRepository;
 import tn.erp.fournisseur.commun.erreurs.IntrouvableException;
 import tn.erp.fournisseur.commun.erreurs.RegleGestionException;
+import tn.erp.fournisseur.commun.integration.Produit;
+import tn.erp.fournisseur.commun.integration.StockService;
 import tn.erp.fournisseur.commun.securite.UtilisateurCourant;
 import tn.erp.fournisseur.commun.workflow.WorkflowService;
 
@@ -23,13 +28,18 @@ public class OffreService {
 
     private final OffreRepository offres;
     private final DemandePrixRepository demandesPrix;
+    private final FournisseurService fournisseurs;
+    private final StockService stock;
     private final WorkflowService workflow;
     private final UtilisateurCourant utilisateur;
 
     public OffreService(OffreRepository offres, DemandePrixRepository demandesPrix,
+                        FournisseurService fournisseurs, StockService stock,
                         WorkflowService workflow, UtilisateurCourant utilisateur) {
         this.offres = offres;
         this.demandesPrix = demandesPrix;
+        this.fournisseurs = fournisseurs;
+        this.stock = stock;
         this.workflow = workflow;
         this.utilisateur = utilisateur;
     }
@@ -57,6 +67,7 @@ public class OffreService {
         return versDto(o, toutes);
     }
 
+    /** Offres d'une demande de prix, triées prix puis délai (comparateur). */
     @Transactional(readOnly = true)
     public List<OffreDto> lister(Long demandePrixId) {
         trouverDemandePrix(demandePrixId);
@@ -64,6 +75,15 @@ public class OffreService {
         return toutes.stream()
                 .sorted(Comparator.comparing(Offre::getPrixUnitaire).thenComparing(Offre::getDelaiJours))
                 .map(o -> versDto(o, toutes))
+                .toList();
+    }
+
+    /** Toutes les offres, ou seulement celles d'un statut (ex. RETENUE pour l'écran de C). */
+    @Transactional(readOnly = true)
+    public List<OffreDto> lister(StatutOffre statut) {
+        List<Offre> liste = (statut == null) ? offres.findAll() : offres.findByStatutOrderByIdDesc(statut);
+        return liste.stream()
+                .map(o -> versDto(o, offres.findByDemandePrixId(o.getDemandePrix().getId())))
                 .toList();
     }
 
@@ -132,8 +152,16 @@ public class OffreService {
     }
 
     private OffreDto versDto(Offre o, List<Offre> toutes) {
+        DemandePrix dp = o.getDemandePrix();
+        DemandeAchat da = dp.getDemandeAchat();
+        Produit p = stock.produit(da.getProduitId());
+        BigDecimal montant = o.getPrixUnitaire().multiply(BigDecimal.valueOf(o.getQuantite()));
         boolean expiree = o.getDateValidite().isBefore(LocalDate.now());
-        return OffreDto.de(o, estMoinsChere(o, toutes), expiree);
+        return new OffreDto(o.getId(), dp.getId(), dp.getNumero(), o.getFournisseurId(),
+                fournisseurs.nomFournisseur(o.getFournisseurId()), da.getProduitId(),
+                p == null ? null : p.getLibelle(), o.getPrixUnitaire(), o.getQuantite(), montant,
+                o.getDelaiJours(), o.getConditions(), o.getDateValidite(), o.getStatut().name(),
+                o.getJustification(), o.getDateReception(), estMoinsChere(o, toutes), expiree);
     }
 
     private Offre trouver(Long id) {

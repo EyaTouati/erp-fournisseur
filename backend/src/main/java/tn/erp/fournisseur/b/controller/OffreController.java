@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import tn.erp.fournisseur.b.dto.OffreCreationDto;
 import tn.erp.fournisseur.b.dto.OffreDto;
 import tn.erp.fournisseur.b.dto.RetenirDto;
+import tn.erp.fournisseur.b.entity.StatutOffre;
 import tn.erp.fournisseur.b.service.OffreService;
 
 @RestController
@@ -17,6 +18,12 @@ public class OffreController {
     private final OffreService service;
 
     public OffreController(OffreService service) { this.service = service; }
+
+    @GetMapping("/offres")
+    @PreAuthorize("hasRole('ACHATS')")
+    public List<OffreDto> listerParStatut(@RequestParam(required = false) StatutOffre statut) {
+        return service.lister(statut);
+    }
 
     @PostMapping("/demandes-prix/{id}/offres")
     @PreAuthorize("hasRole('ACHATS')")

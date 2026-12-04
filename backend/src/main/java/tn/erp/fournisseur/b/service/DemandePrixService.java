@@ -2,6 +2,7 @@ package tn.erp.fournisseur.b.service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.Year;
 import java.util.HashSet;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -9,14 +10,18 @@ import org.springframework.transaction.annotation.Transactional;
 import tn.erp.fournisseur.a.service.FournisseurService;
 import tn.erp.fournisseur.b.dto.DemandePrixCreationDto;
 import tn.erp.fournisseur.b.dto.DemandePrixDto;
+import tn.erp.fournisseur.b.dto.FournisseurConsulteDto;
 import tn.erp.fournisseur.b.entity.DemandeAchat;
 import tn.erp.fournisseur.b.entity.DemandePrix;
 import tn.erp.fournisseur.b.entity.StatutDemandeAchat;
 import tn.erp.fournisseur.b.entity.StatutDemandePrix;
 import tn.erp.fournisseur.b.repository.DemandeAchatRepository;
 import tn.erp.fournisseur.b.repository.DemandePrixRepository;
+import tn.erp.fournisseur.b.repository.OffreRepository;
 import tn.erp.fournisseur.commun.erreurs.IntrouvableException;
 import tn.erp.fournisseur.commun.erreurs.RegleGestionException;
+import tn.erp.fournisseur.commun.integration.Produit;
+import tn.erp.fournisseur.commun.integration.StockService;
 import tn.erp.fournisseur.commun.securite.UtilisateurCourant;
 import tn.erp.fournisseur.commun.workflow.WorkflowService;
 
@@ -27,16 +32,21 @@ public class DemandePrixService {
 
     private final DemandePrixRepository demandesPrix;
     private final DemandeAchatRepository demandesAchat;
+    private final OffreRepository offres;
     private final FournisseurService fournisseurs;
+    private final StockService stock;
     private final WorkflowService workflow;
     private final UtilisateurCourant utilisateur;
 
     public DemandePrixService(DemandePrixRepository demandesPrix, DemandeAchatRepository demandesAchat,
-                              FournisseurService fournisseurs, WorkflowService workflow,
+                              OffreRepository offres, FournisseurService fournisseurs,
+                              StockService stock, WorkflowService workflow,
                               UtilisateurCourant utilisateur) {
         this.demandesPrix = demandesPrix;
         this.demandesAchat = demandesAchat;
+        this.offres = offres;
         this.fournisseurs = fournisseurs;
+        this.stock = stock;
         this.workflow = workflow;
         this.utilisateur = utilisateur;
     }
@@ -59,15 +69,23 @@ public class DemandePrixService {
         if (!dto.dateLimite().isAfter(LocalDate.now()))
             throw new RegleGestionException("B-DATE", "La date limite doit être postérieure à aujourd'hui");
 
-        String numero = String.format("DP-%d-%04d", java.time.Year.now().getValue(), demandesPrix.count() + 1);
+        String numero = String.format("DP-%d-%04d", Year.now().getValue(), demandesPrix.count() + 1);
         DemandePrix dp = demandesPrix.save(new DemandePrix(numero, da, dto.dateLimite(), new HashSet<>(ids)));
         workflow.enregistrerCreation(TYPE, dp.getId(), "BROUILLON", utilisateur.nom());
-        return DemandePrixDto.de(dp);
+        return versDto(dp);
+    }
+
+    @Transactional(readOnly = true)
+    public List<DemandePrixDto> lister(StatutDemandePrix statut) {
+        List<DemandePrix> liste = (statut == null)
+                ? demandesPrix.findAllByOrderByIdDesc()
+                : demandesPrix.findByStatutOrderByIdDesc(statut);
+        return liste.stream().map(this::versDto).toList();
     }
 
     @Transactional(readOnly = true)
     public DemandePrixDto obtenir(Long id) {
-        return DemandePrixDto.de(trouver(id));
+        return versDto(trouver(id));
     }
 
     @Transactional
@@ -77,11 +95,24 @@ public class DemandePrixService {
                 utilisateur.nom(), utilisateur.role());
         dp.setStatut(StatutDemandePrix.ENVOYEE);
         dp.setDateEnvoi(LocalDateTime.now());
-        return DemandePrixDto.de(dp);
+        return versDto(dp);
     }
 
     private DemandePrix trouver(Long id) {
         return demandesPrix.findById(id)
                 .orElseThrow(() -> new IntrouvableException("Demande de prix " + id + " introuvable"));
+    }
+
+    private DemandePrixDto versDto(DemandePrix dp) {
+        DemandeAchat da = dp.getDemandeAchat();
+        Produit p = stock.produit(da.getProduitId());
+        List<FournisseurConsulteDto> consultes = dp.getFournisseurIds().stream()
+                .sorted()
+                .map(fid -> new FournisseurConsulteDto(fid, fournisseurs.nomFournisseur(fid)))
+                .toList();
+        return new DemandePrixDto(dp.getId(), dp.getNumero(), da.getId(), da.getNumero(),
+                da.getProduitId(), p == null ? null : p.getLibelle(), da.getQuantite(),
+                dp.getDateLimite(), dp.getStatut().name(), dp.getDateEnvoi(),
+                consultes, offres.countByDemandePrixId(dp.getId()));
     }
 }

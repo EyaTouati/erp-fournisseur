@@ -1,11 +1,13 @@
 package tn.erp.fournisseur.b.controller;
 
 import jakarta.validation.Valid;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import tn.erp.fournisseur.b.dto.DemandePrixCreationDto;
 import tn.erp.fournisseur.b.dto.DemandePrixDto;
+import tn.erp.fournisseur.b.entity.StatutDemandePrix;
 import tn.erp.fournisseur.b.service.DemandePrixService;
 
 @RestController
@@ -15,6 +17,12 @@ public class DemandePrixController {
     private final DemandePrixService service;
 
     public DemandePrixController(DemandePrixService service) { this.service = service; }
+
+    @GetMapping("/demandes-prix")
+    @PreAuthorize("hasRole('ACHATS')")
+    public List<DemandePrixDto> lister(@RequestParam(required = false) StatutDemandePrix statut) {
+        return service.lister(statut);
+    }
 
     @PostMapping("/demandes-prix")
     @PreAuthorize("hasRole('ACHATS')")

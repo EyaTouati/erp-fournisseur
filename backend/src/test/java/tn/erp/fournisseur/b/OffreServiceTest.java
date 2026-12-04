@@ -16,12 +16,15 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import tn.erp.fournisseur.a.service.FournisseurService;
 import tn.erp.fournisseur.b.dto.OffreCreationDto;
+import tn.erp.fournisseur.b.dto.OffreDto;
 import tn.erp.fournisseur.b.entity.*;
 import tn.erp.fournisseur.b.repository.DemandePrixRepository;
 import tn.erp.fournisseur.b.repository.OffreRepository;
 import tn.erp.fournisseur.b.service.OffreService;
 import tn.erp.fournisseur.commun.erreurs.RegleGestionException;
+import tn.erp.fournisseur.commun.integration.StockService;
 import tn.erp.fournisseur.commun.securite.UtilisateurCourant;
 import tn.erp.fournisseur.commun.workflow.WorkflowService;
 
@@ -30,14 +33,16 @@ class OffreServiceTest {
 
     @Mock OffreRepository offres;
     @Mock DemandePrixRepository demandesPrix;
+    @Mock FournisseurService fournisseurs;
+    @Mock StockService stock;
     @Mock WorkflowService workflow;
     @Mock UtilisateurCourant utilisateur;
     @InjectMocks OffreService service;
 
-    private DemandePrix demandePrix(StatutDemandePrix statut, Long... fournisseurs) {
+    private DemandePrix demandePrix(StatutDemandePrix statut, Long... fournisseurIds) {
         DemandeAchat da = new DemandeAchat("DA-2026-0001", 1L, 10, null, "magasinier");
         DemandePrix dp = new DemandePrix("DP-2026-0001", da, LocalDate.now().plusDays(5),
-                new HashSet<>(Arrays.asList(fournisseurs)));
+                new HashSet<>(Arrays.asList(fournisseurIds)));
         dp.setStatut(statut);
         return dp;
     }
@@ -131,5 +136,33 @@ class OffreServiceTest {
         RegleGestionException e = assertThrows(RegleGestionException.class,
                 () -> service.getOffreRetenue(1L));
         assertEquals("RG-C1", e.getCode());
+    }
+
+    @Test
+    void lOffreContientLeNomDuFournisseurEtLeMontant() {
+        DemandePrix dp = demandePrix(StatutDemandePrix.OFFRES_RECUES, 1L, 2L);
+        Offre o = offre(dp, 1L, "120", LocalDate.now().plusDays(5));   // quantité 10
+        when(demandesPrix.findById(5L)).thenReturn(Optional.of(dp));
+        when(offres.findByDemandePrixId(5L)).thenReturn(List.of(o));
+        when(fournisseurs.nomFournisseur(1L)).thenReturn("Kingston");
+
+        List<OffreDto> liste = service.lister(5L);
+
+        assertEquals("Kingston", liste.get(0).fournisseurNom());
+        assertEquals(0, new BigDecimal("1200").compareTo(liste.get(0).montantTotal()));
+        assertTrue(liste.get(0).moinsChere());
+    }
+
+    @Test
+    void listerLesOffresRetenues() {
+        DemandePrix dp = demandePrix(StatutDemandePrix.CLOTUREE, 1L, 2L);
+        Offre o = offre(dp, 1L, "100", LocalDate.now().plusDays(5));
+        o.setStatut(StatutOffre.RETENUE);
+        when(offres.findByStatutOrderByIdDesc(StatutOffre.RETENUE)).thenReturn(List.of(o));
+
+        List<OffreDto> liste = service.lister(StatutOffre.RETENUE);
+
+        assertEquals(1, liste.size());
+        assertEquals("RETENUE", liste.get(0).statut());
     }
 }
