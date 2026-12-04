@@ -1,0 +1,115 @@
+/* Thème commun du Module Fournisseur : importé une seule fois dans main.jsx */
+:root {
+  --erp-primaire: #1f4e79;
+  --erp-primaire-clair: #2e75b6;
+  --erp-fond: #f4f6f9;
+  --erp-texte-doux: #5b6575;
+}
+
+body {
+  background: var(--erp-fond);
+  color: #1d2330;
+}
+
+.navbar-erp {
+  background: var(--erp-primaire) !important;
+  box-shadow: 0 2px 6px rgba(16, 24, 40, 0.15);
+}
+
+.navbar-erp .nav-link.active {
+  font-weight: 600;
+  border-bottom: 2px solid #ffffff;
+}
+
+.page {
+  padding-top: 1.75rem;
+  padding-bottom: 3rem;
+}
+
+.card {
+  border: 0;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.08), 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+
+.card-header {
+  background: #ffffff;
+  font-weight: 600;
+  border-bottom: 1px solid #eef0f3;
+}
+
+.table {
+  margin-bottom: 0;
+}
+
+.table thead th {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--erp-texte-doux);
+  background: #f8f9fb;
+  white-space: nowrap;
+}
+
+.table td {
+  vertical-align: middle;
+}
+
+.badge-statut {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 0.4em 0.65em;
+}
+
+.montant {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.carte-stat {
+  border-left: 4px solid var(--bs-primary);
+}
+
+.carte-stat .valeur {
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.tuile-menu {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tuile-menu:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(16, 24, 40, 0.12);
+}
+
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding-left: 1.1rem;
+  border-left: 2px solid #dee2e6;
+}
+
+.timeline li {
+  position: relative;
+  margin-bottom: 0.9rem;
+}
+
+.timeline li::before {
+  content: '';
+  position: absolute;
+  left: -1.48rem;
+  top: 0.35rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--erp-primaire-clair);
+  border: 2px solid #ffffff;
+}
+
+.etat-vide {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: var(--erp-texte-doux);
+}

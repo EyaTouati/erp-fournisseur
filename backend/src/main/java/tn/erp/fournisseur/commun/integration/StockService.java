@@ -14,6 +14,10 @@ import java.util.List;
 @Service
 public class StockService {
 
+    /** Origine d'un mouvement : entrée après une réception (C) ou sortie simulée d'un autre module. */
+    public static final String RECEPTION = "RECEPTION";
+    public static final String SORTIE_SIMULEE = "SORTIE_SIMULEE";
+
     private final ProduitRepository produits;
     private final MouvementStockRepository mouvements;
 
@@ -31,7 +35,33 @@ public class StockService {
         Produit produit = produits.findById(produitId)
                 .orElseThrow(() -> new IntrouvableException("Produit " + produitId + " introuvable"));
         produit.ajouterAuStock(quantite);
-        mouvements.save(new MouvementStock(produit, quantite, "RECEPTION", receptionId));
+        mouvements.save(new MouvementStock(produit, quantite, RECEPTION, receptionId));
+    }
+
+    /**
+     * Sortie de stock venant d'un autre module de l'ERP (Ventes, Production) - simulée.
+     * C'est ce qui fait baisser le stock et déclenche l'alerte « stock bas », point de départ du processus B.
+     */
+    @Transactional
+    public Produit sortieStock(Long produitId, int quantite) {
+        if (quantite <= 0) {
+            throw new RegleGestionException("STOCK", "La quantité sortie doit être positive");
+        }
+        Produit produit = produits.findById(produitId)
+                .orElseThrow(() -> new IntrouvableException("Produit " + produitId + " introuvable"));
+        if (quantite > produit.getStockActuel()) {
+            throw new RegleGestionException("STOCK",
+                    "Stock insuffisant : " + produit.getStockActuel() + " " + produit.getUnite() + " disponible(s)");
+        }
+        produit.retirerDuStock(quantite);
+        mouvements.save(new MouvementStock(produit, quantite, SORTIE_SIMULEE, null));
+        return produit;
+    }
+
+    /** Journal de tous les mouvements échangés avec le module Stock, du plus récent au plus ancien. */
+    @Transactional(readOnly = true)
+    public List<MouvementStock> journal() {
+        return mouvements.findAllByOrderByIdDesc();
     }
 
     /** Produits dont le stock est sous le seuil de réapprovisionnement. */
