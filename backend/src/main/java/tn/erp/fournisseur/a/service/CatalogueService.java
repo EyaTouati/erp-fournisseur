@@ -1,3 +1,4 @@
+
 package tn.erp.fournisseur.a.service;
 
 import org.springframework.stereotype.Service;
@@ -41,6 +42,7 @@ public class CatalogueService {
     public List<CatalogueDto> lister(Long fournisseurId) {
         if (!fournisseurs.existsById(fournisseurId))
             throw new IntrouvableException("Fournisseur " + fournisseurId + " introuvable");
+
         return catalogues.findByFournisseurId(fournisseurId).stream()
                 .map(c -> CatalogueDto.de(c, produits.findById(c.getProduitId()).orElse(null)))
                 .toList();
@@ -49,35 +51,57 @@ public class CatalogueService {
     @Transactional
     public CatalogueDto ajouter(Long fournisseurId, CatalogueCreationDto dto) {
         Fournisseur f = fournisseurs.findById(fournisseurId)
-                .orElseThrow(() -> new IntrouvableException("Fournisseur " + fournisseurId + " introuvable"));
+                .orElseThrow(() -> new IntrouvableException(
+                        "Fournisseur " + fournisseurId + " introuvable"));
+
         if (f.getStatut() != StatutFournisseur.ACTIF)
-            throw new RegleGestionException("RG-A3", "Un fournisseur inactif ne peut pas modifier son catalogue");
+            throw new RegleGestionException("RG-A3",
+                    "Un fournisseur inactif ne peut pas modifier son catalogue");
+
         if (catalogues.existsByFournisseurIdAndProduitId(fournisseurId, dto.produitId()))
-            throw new RegleGestionException("RG-A7", "Ce produit est déjà dans le catalogue du fournisseur");
+            throw new RegleGestionException("RG-A7",
+                    "Ce produit est déjà dans le catalogue du fournisseur");
+
         Produit p = produits.findById(dto.produitId())
-                .orElseThrow(() -> new IntrouvableException("Produit " + dto.produitId() + " introuvable"));
-        Catalogue c = catalogues.save(new Catalogue(f, dto.produitId(), dto.prixUnitaire(), dto.delaiJours()));
+                .orElseThrow(() -> new IntrouvableException(
+                        "Produit " + dto.produitId() + " introuvable"));
+
+        Catalogue c = catalogues.save(
+                new Catalogue(f, dto.produitId(), dto.prixUnitaire(), dto.delaiJours()));
+
         return CatalogueDto.de(c, p);
     }
 
     @Transactional
     public CatalogueDto modifierPrix(Long catalogueId, PrixDto dto) {
         Catalogue c = catalogues.findById(catalogueId)
-                .orElseThrow(() -> new IntrouvableException("Ligne de catalogue " + catalogueId + " introuvable"));
+                .orElseThrow(() -> new IntrouvableException(
+                        "Ligne de catalogue " + catalogueId + " introuvable"));
+
+        // Un fournisseur inactif ne peut plus modifier son catalogue.
+        if (c.getFournisseur().getStatut() != StatutFournisseur.ACTIF)
+            throw new RegleGestionException("RG-A3",
+                    "Un fournisseur inactif ne peut pas modifier son catalogue");
+
         if (c.getPrixUnitaire().compareTo(dto.prixUnitaire()) != 0) {
-            // l'ancien prix est conservé (seulement si le prix change)
-            historiques.save(new HistoriquePrix(c, c.getPrixUnitaire(), dto.prixUnitaire(), utilisateur.nom()));
+            historiques.save(new HistoriquePrix(
+                    c, c.getPrixUnitaire(), dto.prixUnitaire(), utilisateur.nom()));
         }
+
         c.setPrixUnitaire(dto.prixUnitaire());
         c.setDelaiJours(dto.delaiJours());
+
         return CatalogueDto.de(c, produits.findById(c.getProduitId()).orElse(null));
     }
 
     @Transactional(readOnly = true)
     public List<HistoriquePrixDto> historique(Long catalogueId) {
         if (!catalogues.existsById(catalogueId))
-            throw new IntrouvableException("Ligne de catalogue " + catalogueId + " introuvable");
-        return historiques.findByCatalogueIdOrderByDateModificationDesc(catalogueId).stream()
+            throw new IntrouvableException(
+                    "Ligne de catalogue " + catalogueId + " introuvable");
+
+        return historiques.findByCatalogueIdOrderByDateModificationDesc(catalogueId)
+                .stream()
                 .map(HistoriquePrixDto::de)
                 .toList();
     }

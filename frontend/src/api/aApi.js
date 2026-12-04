@@ -1,4 +1,4 @@
-// Appels API du sous-processus A (Fournisseurs et catalogue) — section 12.3 du dossier de référence
+﻿// Appels API du sous-processus A (Fournisseurs et catalogue)
 import client from './client'
 
 const donnees = r => r.data
@@ -34,5 +34,9 @@ export const listerEvaluations = id => client.get(`/a/fournisseurs/${id}/evaluat
 export const evaluer = (id, evaluation) =>
   client.post(`/a/fournisseurs/${id}/evaluations`, evaluation).then(donnees)
 
-// ---- Produits (commun) : liste déroulante du catalogue ----
+// ---- Produits ----
 export const listerProduits = () => client.get('/produits').then(donnees)
+
+// ---- Commandes réceptionnées (processus C) ----
+export const listerCommandesReceptionnees = () =>
+  client.get('/c/commandes', { params: { statut: 'RECUE' } }).then(donnees)
