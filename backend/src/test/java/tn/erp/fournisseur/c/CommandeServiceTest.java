@@ -5,6 +5,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import tn.erp.fournisseur.a.service.FournisseurService;
+import tn.erp.fournisseur.b.service.OffreService;
 import tn.erp.fournisseur.c.dto.CommandeDto;
 import tn.erp.fournisseur.c.dto.LigneQuantiteDto;
 import tn.erp.fournisseur.c.entity.Commande;
@@ -31,6 +33,8 @@ class CommandeServiceTest {
     @Mock WorkflowService workflow;
     @Mock UtilisateurCourant utilisateur;
     @Mock StockService stock;
+    @Mock OffreService offres;
+    @Mock FournisseurService fournisseurs;
     @InjectMocks CommandeService service;
 
     /** Commande de 50 unités au prix donné, créée par "achats". */

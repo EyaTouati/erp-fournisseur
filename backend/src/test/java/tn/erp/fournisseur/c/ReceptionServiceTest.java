@@ -71,6 +71,19 @@ class ReceptionServiceTest {
     }
 
     @Test
+    void deuxLignesIdentiquesDansLaMemeReceptionSontRefusees() {
+        when(commandes.findById(12L)).thenReturn(Optional.of(commande));
+        ReceptionCreationDto dto = new ReceptionCreationDto(List.of(
+                new LigneReceptionCreationDto(30L, 30, true),
+                new LigneReceptionCreationDto(30L, 30, true)), null);
+
+        RegleGestionException e = assertThrows(RegleGestionException.class, () -> service.receptionner(12L, dto));
+        assertEquals("QUANTITE", e.getCode());
+        verifyNoInteractions(stock);
+        verify(receptions, never()).save(any());
+    }
+
+    @Test
     void uneQuantiteSuperieureAuResteEstBloquee() {
         when(commandes.findById(12L)).thenReturn(Optional.of(commande));
         magasinierConnecte();
