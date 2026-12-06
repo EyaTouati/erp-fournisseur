@@ -2,6 +2,8 @@ package tn.erp.fournisseur.c.service;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tn.erp.fournisseur.b.entity.Offre;
+import tn.erp.fournisseur.b.service.OffreService;
 import tn.erp.fournisseur.c.dto.CommandeDto;
 import tn.erp.fournisseur.c.dto.LigneQuantiteDto;
 import tn.erp.fournisseur.c.entity.Commande;
@@ -32,13 +34,24 @@ public class CommandeService {
     private final WorkflowService workflow;
     private final UtilisateurCourant utilisateur;
     private final StockService stock;
+    private final OffreService offres;
 
     public CommandeService(CommandeRepository commandes, WorkflowService workflow,
-                           UtilisateurCourant utilisateur, StockService stock) {
+                           UtilisateurCourant utilisateur, StockService stock, OffreService offres) {
         this.commandes = commandes;
         this.workflow = workflow;
         this.utilisateur = utilisateur;
         this.stock = stock;
+        this.offres = offres;
+    }
+
+    /** RG-C1 : crée le bon de commande depuis une offre RETENUE de B. */
+    @Transactional
+    public CommandeDto creer(Long offreId) {
+        Offre o = offres.getOffreRetenue(offreId);
+        Long produitId = o.getDemandePrix().getDemandeAchat().getProduitId();
+        return creerDepuisOffre(o.getId(), o.getFournisseurId(), produitId,
+                o.getQuantite(), o.getPrixUnitaire());
     }
 
     /**

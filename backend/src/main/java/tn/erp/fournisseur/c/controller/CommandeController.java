@@ -11,7 +11,7 @@ import tn.erp.fournisseur.c.service.ReceptionService;
 
 import java.util.List;
 
-/** Section 12.5 du dossier de référence. POST /api/c/commandes {offreId} sera ajouté quand B sera prêt. */
+/** Section 12.5 du dossier de référence. */
 @RestController
 @RequestMapping("/api/c/commandes")
 public class CommandeController {
@@ -22,6 +22,13 @@ public class CommandeController {
     public CommandeController(CommandeService commandes, ReceptionService receptions) {
         this.commandes = commandes;
         this.receptions = receptions;
+    }
+
+    @PostMapping
+    @PreAuthorize("hasRole('ACHATS')")
+    @ResponseStatus(HttpStatus.CREATED)
+    public CommandeDto creer(@Valid @RequestBody CommandeCreationDto dto) {
+        return commandes.creer(dto.offreId());
     }
 
     @GetMapping
