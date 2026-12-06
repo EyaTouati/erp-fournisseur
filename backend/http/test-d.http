@@ -1,0 +1,69 @@
+### 1. Récupérer le jeton CSRF (la réponse contient "token")
+GET http://localhost:8080/api/auth/csrf
+
+### 2. Connexion en comptable
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{"username": "comptable", "password": "1234"}
+
+### 3. Commandes à facturer (note l'id de la commande et le produitId de ses lignes)
+GET http://localhost:8080/api/d/commandes-a-facturer
+
+### 4. Saisir une facture à 125 DT l'unité (écart de prix volontaire)
+POST http://localhost:8080/api/d/factures
+Content-Type: application/json
+X-XSRF-TOKEN: fe0724f2-7706-49d0-ad29-fb44b6f2bab3
+
+{
+  "commandeId":1,
+  "numero": "F-2026-001",
+  "dateFacture": "2026-12-05",
+  "montant": 6250,
+  "lignes": [
+    { "produitId": 1, "quantite": 50, "prixUnitaire": 125 }
+  ]
+}
+
+### 5. Voir la concordance (1 = 1)
+GET http://localhost:8080/api/d/factures/1/concordance
+
+### 6. Vérifier la facture : elle passe EN_LITIGE
+POST http://localhost:8080/api/d/factures/1/verifier
+X-XSRF-TOKEN: fe0724f2-7706-49d0-ad29-fb44b6f2bab3
+
+### 7. Corriger la facture à 120 DT : elle passe VERIFIEE
+POST http://localhost:8080/api/d/factures/1/corriger
+Content-Type: application/json
+X-XSRF-TOKEN: fe0724f2-7706-49d0-ad29-fb44b6f2bab3
+
+{
+  "montant": 6000,
+  "lignes": [
+    { "produitId": 1, "quantite": 50, "prixUnitaire": 120 }
+  ]
+}
+
+### 8. Valider la facture : VALIDEE, commande FACTUREE
+POST http://localhost:8080/api/d/factures/1/valider
+X-XSRF-TOKEN: fe0724f2-7706-49d0-ad29-fb44b6f2bab3
+
+### 9. Premier paiement de 3000
+POST http://localhost:8080/api/d/factures/1/paiements
+Content-Type: application/json
+X-XSRF-TOKEN:fe0724f2-7706-49d0-ad29-fb44b6f2bab3
+
+{ "montant": 3000, "datePaiement": "2026-12-05", "mode": "VIREMENT", "reference": "VIR-001" }
+
+### 10. Deuxième paiement de 3000 : facture PAYEE, commande CLOTUREE
+POST http://localhost:8080/api/d/factures/1/paiements
+Content-Type: application/json
+X-XSRF-TOKEN: fe0724f2-7706-49d0-ad29-fb44b6f2bab3
+
+{ "montant": 3000, "datePaiement": "2026-12-05", "mode": "VIREMENT", "reference": "VIR-002" }
+
+### 11. Liste des litiges
+GET http://localhost:8080/api/d/litiges
+
+### 12. Tableau de bord
+GET http://localhost:8080/api/d/tableau-de-bord
