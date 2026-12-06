@@ -1,0 +1,187 @@
+ ### ===== Scénario complet B -> C (IntelliJ HTTP Client) =====
+### Prérequis : V900 appliqué (produit 1 = RAM-16G, fournisseurs 1 = Kingston, 2 = HP), backend lancé.
+### Exécuter les requêtes DANS L'ORDRE (▶ à gauche de chaque ###, ou "Run all requests in file").
+### Le jeton CSRF est à refaire après CHAQUE connexion (variable {{csrf}} remplie automatiquement).
+
+### 1. connexion magasinier
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{"username": "magasinier", "password": "1234"}
+
+### 2. jeton CSRF
+GET http://localhost:8080/api/auth/csrf
+
+> {% client.global.set("csrf", response.body.token); %}
+
+### 3. créer une demande d'achat (50 RAM)
+POST http://localhost:8080/api/b/demandes
+Content-Type: application/json
+X-XSRF-TOKEN: {{csrf}}
+
+{"produitId": 1, "quantite": 50, "dateSouhaitee": "2026-12-30"}
+
+> {% client.global.set("daId", response.body.id); %}
+
+### 4. soumettre la demande
+POST http://localhost:8080/api/b/demandes/{{daId}}/soumettre
+X-XSRF-TOKEN: {{csrf}}
+
+### 5. connexion achats
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{"username": "achats", "password": "1234"}
+
+### 6. jeton CSRF
+GET http://localhost:8080/api/auth/csrf
+
+> {% client.global.set("csrf", response.body.token); %}
+
+### 7. accepter la demande
+POST http://localhost:8080/api/b/demandes/{{daId}}/accepter
+X-XSRF-TOKEN: {{csrf}}
+
+### 8. demande de prix à Kingston (1) et HP (2)
+POST http://localhost:8080/api/b/demandes-prix
+Content-Type: application/json
+X-XSRF-TOKEN: {{csrf}}
+
+{"demandeAchatId": {{daId}}, "dateLimite": "2026-12-20", "fournisseurIds": [1, 2]}
+
+> {% client.global.set("dpId", response.body.id); %}
+
+### 9. envoyer la demande de prix
+POST http://localhost:8080/api/b/demandes-prix/{{dpId}}/envoyer
+X-XSRF-TOKEN: {{csrf}}
+
+### 10. offre Kingston : 120 DT
+POST http://localhost:8080/api/b/demandes-prix/{{dpId}}/offres
+Content-Type: application/json
+X-XSRF-TOKEN: {{csrf}}
+
+{"fournisseurId": 1, "prixUnitaire": 120, "quantite": 50, "delaiJours": 5, "conditions": "30 jours", "dateValidite": "2027-01-31"}
+
+> {% client.global.set("offreId", response.body.id); %}
+
+### 11. offre HP : 130 DT
+POST http://localhost:8080/api/b/demandes-prix/{{dpId}}/offres
+Content-Type: application/json
+X-XSRF-TOKEN: {{csrf}}
+
+{"fournisseurId": 2, "prixUnitaire": 130, "quantite": 50, "delaiJours": 3, "conditions": "à la livraison", "dateValidite": "2027-01-31"}
+
+### 12. retenir l'offre Kingston (la moins chère, pas de justification)
+POST http://localhost:8080/api/b/offres/{{offreId}}/retenir
+Content-Type: application/json
+X-XSRF-TOKEN: {{csrf}}
+
+{}
+
+### ===== PARTIE C =====
+
+### 13. créer le bon de commande depuis l'offre retenue -> 201 BROUILLON, 6000 DT
+POST http://localhost:8080/api/c/commandes
+Content-Type: application/json
+X-XSRF-TOKEN: {{csrf}}
+
+{"offreId": {{offreId}}}
+
+> {% client.global.set("cmdId", response.body.id); client.global.set("ligneId", response.body.lignes[0].id); %}
+
+### 13b. RG-C1 : même offre une 2e fois -> 400
+POST http://localhost:8080/api/c/commandes
+Content-Type: application/json
+X-XSRF-TOKEN: {{csrf}}
+
+{"offreId": {{offreId}}}
+
+### 14. soumettre -> EN_ATTENTE_VALIDATION (6000 > seuil 5000)
+POST http://localhost:8080/api/c/commandes/{{cmdId}}/soumettre
+X-XSRF-TOKEN: {{csrf}}
+
+### 15. connexion achats2
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{"username": "achats2", "password": "1234"}
+
+### 16. jeton CSRF
+GET http://localhost:8080/api/auth/csrf
+
+> {% client.global.set("csrf", response.body.token); %}
+
+### 17. achats2 essaie de valider -> 403 (seul le directeur valide)
+POST http://localhost:8080/api/c/commandes/{{cmdId}}/valider
+X-XSRF-TOKEN: {{csrf}}
+
+### 18. connexion directeur
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{"username": "directeur", "password": "1234"}
+
+### 19. jeton CSRF
+GET http://localhost:8080/api/auth/csrf
+
+> {% client.global.set("csrf", response.body.token); %}
+
+### 20. le directeur valide -> VALIDEE
+POST http://localhost:8080/api/c/commandes/{{cmdId}}/valider
+X-XSRF-TOKEN: {{csrf}}
+
+### 21. connexion achats
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{"username": "achats", "password": "1234"}
+
+### 22. jeton CSRF
+GET http://localhost:8080/api/auth/csrf
+
+> {% client.global.set("csrf", response.body.token); %}
+
+### 23. envoyer au fournisseur -> ENVOYEE
+POST http://localhost:8080/api/c/commandes/{{cmdId}}/envoyer
+X-XSRF-TOKEN: {{csrf}}
+
+### 24. connexion magasinier
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{"username": "magasinier", "password": "1234"}
+
+### 25. jeton CSRF
+GET http://localhost:8080/api/auth/csrf
+
+> {% client.global.set("csrf", response.body.token); %}
+
+### 26. réception de 45 unités conformes -> PARTIELLEMENT_RECUE
+POST http://localhost:8080/api/c/commandes/{{cmdId}}/receptions
+Content-Type: application/json
+X-XSRF-TOKEN: {{csrf}}
+
+{"commentaire": "Première livraison", "lignes": [{"ligneCommandeId": {{ligneId}}, "quantiteRecue": 45, "conforme": true}]}
+
+### 26b. RG-C4 : 999 unités (plus que le reste) -> 400
+POST http://localhost:8080/api/c/commandes/{{cmdId}}/receptions
+Content-Type: application/json
+X-XSRF-TOKEN: {{csrf}}
+
+{"lignes": [{"ligneCommandeId": {{ligneId}}, "quantiteRecue": 999, "conforme": true}]}
+
+### 27. réception des 5 dernières unités -> RECUE
+POST http://localhost:8080/api/c/commandes/{{cmdId}}/receptions
+Content-Type: application/json
+X-XSRF-TOKEN: {{csrf}}
+
+{"commentaire": "Reliquat", "lignes": [{"ligneCommandeId": {{ligneId}}, "quantiteRecue": 5, "conforme": true}]}
+
+### 28. le stock de RAM doit être passé de 5 à 55
+GET http://localhost:8080/api/produits
+
+### 29. historique des statuts de la commande
+GET http://localhost:8080/api/historique/COMMANDE/{{cmdId}}
+
+### 30. liste des réceptions de la commande
+GET http://localhost:8080/api/c/receptions?commandeId={{cmdId}}

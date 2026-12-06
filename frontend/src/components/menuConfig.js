@@ -6,6 +6,7 @@ export const menuA = [
 // Bloc B : membre 2
 export const menuB = [
   { chemin: '/b/demandes', titre: "Demandes d'achat", roles: ['MAGASINIER', 'ACHATS'] },
+  { chemin: '/b/demandes-prix', titre: 'Demandes de prix', roles: ['ACHATS'] },
 ]
 
 // Bloc C : membre 3

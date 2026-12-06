@@ -2,6 +2,7 @@ import { Navbar, Nav, Container, Button } from 'react-bootstrap'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from './AuthContext'
 import menuItems from './menuConfig'
+import menuCommun from './menuCommun'
 
 const NOMS_ROLES = {
   MAGASINIER: 'Magasinier', ACHATS: 'Responsable achats', DIRECTEUR: 'Directeur', COMPTABLE: 'Comptable',
@@ -11,7 +12,7 @@ export default function Menu() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
 
-  const liens = menuItems.filter(i => i.roles.includes(user.role))
+  const liens = [...menuItems, ...menuCommun].filter(i => i.roles.includes(user.role))
 
   const deconnecter = async () => {
     await logout()
