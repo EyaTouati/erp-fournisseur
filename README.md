@@ -11,7 +11,7 @@ Projet de semestre, matière ERP. Le module Fournisseur gère tout le cycle d'ac
 | C · Commande et réception | De l'offre retenue à la réception validée |
 | D · Facturation et paiement | De la réception au fournisseur payé |
 
-**Technologies :** Java 17 · Spring Boot 3 · PostgreSQL · Thymeleaf · Bootstrap
+**Technologies :** Java 17 · Spring Boot 3 · PostgreSQL ·Flyway · React + Vite · React-Bootstrap.
 
 ## Documents
 
@@ -28,7 +28,8 @@ docs/
 ├── 01-conception/      diagrammes BPMN (.drawio, PDF, captures)
 ├── 02-presentation/    présentation (PDF et slides)
 └── 04-technologies/    choix des technologies
-src/                    code Spring Boot (à venir)
+src/backend/            Spring Boot (API REST, IntelliJ)
+    frontend/           React + Vite (écrans, VS Code)
 ```
 
 ## Conception BPMN
