@@ -16,7 +16,9 @@ import tn.erp.fournisseur.commun.securite.UtilisateurCourant;
 import tn.erp.fournisseur.commun.workflow.WorkflowService;
 
 import java.time.Year;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Sous-processus C : réception de la marchandise (RG-C4), contrôle qualité,
@@ -55,6 +57,14 @@ public class ReceptionService {
         }
         if (dto.lignes() == null || dto.lignes().isEmpty()) {
             throw new RegleGestionException("QUANTITE", "Aucune ligne reçue");
+        }
+        // Une même ligne de commande ne peut apparaître qu'une fois dans une réception
+        Set<Long> dejaVues = new HashSet<>();
+        for (LigneReceptionCreationDto l : dto.lignes()) {
+            if (!dejaVues.add(l.ligneCommandeId())) {
+                throw new RegleGestionException("QUANTITE",
+                        "La ligne " + l.ligneCommandeId() + " apparaît plusieurs fois dans la réception");
+            }
         }
 
         String nom = utilisateur.nom();
