@@ -14,13 +14,15 @@ public interface FournisseurRepository extends JpaRepository<Fournisseur, Long> 
 
     boolean existsByIdentifiantFiscalAndIdNot(String identifiantFiscal, Long id);
 
+    boolean existsByNomIgnoreCase(String nom);
+
+    boolean existsByNomIgnoreCaseAndIdNot(String nom, Long id);
+
     List<Fournisseur> findByStatut(StatutFournisseur statut);
 
-    /** Fournisseurs qui ont ce produit dans leur catalogue (le filtre ACTIF est fait dans le service). */
     @Query("select c.fournisseur from Catalogue c where c.produitId = :produitId")
     List<Fournisseur> findFournisseursByProduitId(@Param("produitId") Long produitId);
 
-    /** Table commande créée par la V4 (sous-processus C) : fonctionne dès que la V4 est fusionnée. */
     @Query(value = "SELECT count(*) FROM commande WHERE fournisseur_id = :id "
             + "AND statut NOT IN ('CLOTUREE','ANNULEE')", nativeQuery = true)
     long compterCommandesNonCloturees(@Param("id") Long id);
