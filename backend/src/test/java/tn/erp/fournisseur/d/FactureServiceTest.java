@@ -54,6 +54,7 @@ class FactureServiceTest {
         when(c.getFournisseurId()).thenReturn(1L);
         when(c.getLignes()).thenReturn(List.of(l));
         when(commandes.getCommandeReceptionnee(10L)).thenReturn(c);
+        when(commandes.getCommande(10L)).thenReturn(c);
         return c;
     }
 
@@ -140,6 +141,17 @@ class FactureServiceTest {
         assertTrue(conc.ok());
         assertEquals(StatutFacture.VERIFIEE, f.getStatut());
         assertEquals(StatutLitige.RESOLU, litige.getStatut());
+    }
+    @Test
+    void concordanceFonctionneSurUneFactureDejaValidee() {
+        commande(50, "120");
+        Facture f = facture("120", "6000");
+        f.setStatut(StatutFacture.VALIDEE);
+
+        ConcordanceDto conc = service.concordance(5L);
+
+        assertTrue(conc.ok());
+        verify(commandes, never()).getCommandeReceptionnee(any());
     }
 
     @Test

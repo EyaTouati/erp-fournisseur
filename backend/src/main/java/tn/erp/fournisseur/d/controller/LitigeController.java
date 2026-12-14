@@ -14,9 +14,7 @@ public class LitigeController {
 
     private final LitigeService service;
 
-    public LitigeController(LitigeService service) {
-        this.service = service;
-    }
+    public LitigeController(LitigeService service) { this.service = service; }
 
     @GetMapping("/litiges")
     public List<LitigeDto> lister(@RequestParam(required = false) StatutLitige statut) {

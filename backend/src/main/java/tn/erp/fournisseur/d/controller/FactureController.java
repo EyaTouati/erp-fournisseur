@@ -24,9 +24,7 @@ public class FactureController {
     }
 
     @GetMapping("/commandes-a-facturer")
-    public List<CommandeAFacturerDto> commandesAFacturer() {
-        return service.commandesAFacturer();
-    }
+    public List<CommandeAFacturerDto> commandesAFacturer() { return service.commandesAFacturer(); }
 
     @GetMapping("/factures")
     public List<FactureDto> lister(@RequestParam(required = false) StatutFacture statut) {
@@ -34,25 +32,17 @@ public class FactureController {
     }
 
     @GetMapping("/factures/{id}")
-    public FactureDto lire(@PathVariable Long id) {
-        return service.lire(id);
-    }
+    public FactureDto lire(@PathVariable Long id) { return service.lire(id); }
 
     @PostMapping("/factures")
     @ResponseStatus(HttpStatus.CREATED)
-    public FactureDto saisir(@Valid @RequestBody FactureCreationDto dto) {
-        return service.saisir(dto);
-    }
+    public FactureDto saisir(@Valid @RequestBody FactureCreationDto dto) { return service.saisir(dto); }
 
     @GetMapping("/factures/{id}/concordance")
-    public ConcordanceDto concordance(@PathVariable Long id) {
-        return service.concordance(id);
-    }
+    public ConcordanceDto concordance(@PathVariable Long id) { return service.concordance(id); }
 
     @PostMapping("/factures/{id}/verifier")
-    public FactureDto verifier(@PathVariable Long id) {
-        return service.verifier(id);
-    }
+    public FactureDto verifier(@PathVariable Long id) { return service.verifier(id); }
 
     @PostMapping("/factures/{id}/corriger")
     public ConcordanceDto corriger(@PathVariable Long id, @Valid @RequestBody CorrectionDto dto) {
@@ -60,12 +50,8 @@ public class FactureController {
     }
 
     @PostMapping("/factures/{id}/valider")
-    public FactureDto valider(@PathVariable Long id) {
-        return service.valider(id);
-    }
+    public FactureDto valider(@PathVariable Long id) { return service.valider(id); }
 
     @GetMapping("/tableau-de-bord")
-    public TableauDeBordDto tableauDeBord() {
-        return tableauDeBord.calculer();
-    }
+    public TableauDeBordDto tableauDeBord() { return tableauDeBord.calculer(); }
 }
