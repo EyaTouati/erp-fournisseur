@@ -32,12 +32,14 @@ public class FournisseurService {
         this.utilisateur = utilisateur;
     }
 
-    // ---------------- endpoints ----------------
-
     @Transactional
     public FournisseurDto creer(FournisseurCreationDto dto) {
         if (fournisseurs.existsByIdentifiantFiscal(dto.identifiantFiscal()))
             throw new RegleGestionException("RG-A1", "Identifiant fiscal déjà utilisé");
+
+        if (fournisseurs.existsByNomIgnoreCase(dto.nom().trim()))
+            throw new RegleGestionException("RG-A1", "Un fournisseur avec ce nom existe déjà");
+
         String code = String.format("FRN-%04d", fournisseurs.count() + 1);
         Fournisseur f = fournisseurs.save(new Fournisseur(code, dto.nom(), dto.identifiantFiscal(),
                 dto.adresse(), dto.telephone(), dto.email(), dto.conditionsPaiement()));
@@ -50,9 +52,15 @@ public class FournisseurService {
         Fournisseur f = trouverEntite(id);
         if (f.getStatut() == StatutFournisseur.INACTIF)
             throw new RegleGestionException("RG-A3", "Un fournisseur inactif ne peut pas être modifié");
+
         if (!dto.identifiantFiscal().equals(f.getIdentifiantFiscal())
                 && fournisseurs.existsByIdentifiantFiscalAndIdNot(dto.identifiantFiscal(), id))
             throw new RegleGestionException("RG-A1", "Identifiant fiscal déjà utilisé");
+
+        if (!dto.nom().trim().equalsIgnoreCase(f.getNom())
+                && fournisseurs.existsByNomIgnoreCaseAndIdNot(dto.nom().trim(), id))
+            throw new RegleGestionException("RG-A1", "Un fournisseur avec ce nom existe déjà");
+
         f.modifier(dto.nom(), dto.identifiantFiscal(), dto.adresse(), dto.telephone(), dto.email(),
                 dto.conditionsPaiement());
         return FournisseurDto.de(f);
@@ -100,8 +108,6 @@ public class FournisseurService {
         return FournisseurDto.de(trouverEntite(id));
     }
 
-    // ---------------- contrat 4.6 (utilisé par B et C) ----------------
-
     @Transactional(readOnly = true)
     public List<Fournisseur> fournisseursActifsPourProduit(Long produitId) {
         return fournisseurs.findFournisseursByProduitId(produitId).stream()
@@ -114,7 +120,6 @@ public class FournisseurService {
         return trouverEntite(fournisseurId).getStatut() == StatutFournisseur.ACTIF;
     }
 
-    /** Contrat pour C et D : nom affiché dans les commandes et les factures. */
     @Transactional(readOnly = true)
     public String nomFournisseur(Long fournisseurId) {
         return fournisseurs.findById(fournisseurId)
@@ -127,8 +132,6 @@ public class FournisseurService {
                                       int notePrix, String evaluateur) {
         evaluations.enregistrer(fournisseurId, commandeId, noteDelai, noteQualite, notePrix, null, evaluateur);
     }
-
-    // ---------------- interne ----------------
 
     private Fournisseur trouverEntite(Long id) {
         return fournisseurs.findById(id)
