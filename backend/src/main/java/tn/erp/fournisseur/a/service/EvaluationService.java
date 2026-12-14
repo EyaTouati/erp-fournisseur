@@ -1,5 +1,6 @@
 package tn.erp.fournisseur.a.service;
 
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.erp.fournisseur.a.dto.EvaluationCreationDto;
@@ -28,7 +29,7 @@ public class EvaluationService {
     public EvaluationService(EvaluationRepository evaluations,
                              FournisseurRepository fournisseurs,
                              UtilisateurCourant utilisateur,
-                             CommandeService commandes) {
+                             @Lazy CommandeService commandes) { // @Lazy : casse le cycle A <-> B <-> C
         this.evaluations = evaluations;
         this.fournisseurs = fournisseurs;
         this.utilisateur = utilisateur;
