@@ -1,0 +1,386 @@
+/* ============================================================
+   Page de connexion
+   ============================================================ */
+
+.login {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  background: var(--erp-fond);
+}
+
+/* ----- Panneau visuel (gauche) ----- */
+.login-visuel {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(2rem, 5vw, 4rem);
+  color: #ecfdf5;
+  background: linear-gradient(145deg, #022c22 0%, #064e3b 45%, #047857 100%);
+  background-size: 200% 200%;
+  animation: degrade 14s ease infinite;
+}
+@keyframes degrade {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.login-visuel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+  background-size: 26px 26px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9), transparent 85%);
+  pointer-events: none;
+}
+
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.55;
+  animation: float 9s ease-in-out infinite;
+  pointer-events: none;
+}
+.blob-1 { width: 340px; height: 340px; background: #10b981; top: -90px; right: -60px; }
+.blob-2 { width: 280px; height: 280px; background: #34d399; bottom: -80px; left: -70px; animation-delay: -3s; opacity: 0.35; }
+.blob-3 { width: 180px; height: 180px; background: #a7f3d0; top: 45%; left: 55%; animation-delay: -6s; opacity: 0.22; }
+
+.login-marque,
+.login-message,
+.login-etapes {
+  position: relative;
+  z-index: 1;
+}
+
+.login-marque {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  font-weight: 700;
+  font-size: 1.05rem;
+  animation: slideIn 0.7s var(--erp-ease) both;
+}
+.login-marque small {
+  display: block;
+  font-weight: 500;
+  opacity: 0.75;
+  font-size: 0.8rem;
+}
+
+.login-message h1 {
+  color: #fff;
+  font-size: clamp(2rem, 3.6vw, 3.1rem);
+  line-height: 1.08;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin-bottom: 1.1rem;
+  animation: fadeUp 0.8s var(--erp-ease) both 0.15s;
+}
+.login-message h1 em {
+  font-style: normal;
+  background: linear-gradient(90deg, #a7f3d0, #6ee7b7);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.login-message p {
+  max-width: 34rem;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: rgba(236, 253, 245, 0.82);
+  animation: fadeUp 0.8s var(--erp-ease) both 0.3s;
+}
+
+.login-etapes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.75rem;
+}
+.login-etape {
+  padding: 0.9rem 0.85rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(8px);
+  animation: fadeUp 0.7s var(--erp-ease) both;
+  animation-delay: calc(0.45s + var(--i, 0) * 0.1s);
+  transition: transform 0.3s var(--erp-ease), background-color 0.3s ease;
+}
+.login-etape:hover {
+  transform: translateY(-5px);
+  background: rgba(255, 255, 255, 0.14);
+}
+.login-etape b {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-bottom: 0.55rem;
+  border-radius: 9px;
+  font-size: 0.85rem;
+  color: #052e1f;
+  background: linear-gradient(135deg, #a7f3d0, #34d399);
+}
+.login-etape span {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+/* ----- Panneau formulaire (droite) ----- */
+.login-panneau {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.25rem;
+}
+
+.login-theme {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid var(--erp-bordure);
+  background: var(--erp-surface);
+  color: var(--erp-texte-2);
+  cursor: pointer;
+  transition: transform 0.25s var(--erp-ease), color 0.2s ease;
+}
+.login-theme:hover {
+  color: var(--erp-primaire);
+  transform: rotate(18deg) scale(1.06);
+}
+
+.login-carte {
+  width: 100%;
+  max-width: 430px;
+  padding: 2.25rem;
+  border-radius: 24px;
+  background: var(--erp-surface);
+  border: 1px solid var(--erp-bordure);
+  box-shadow: var(--erp-ombre-2);
+  animation: scaleIn 0.7s var(--erp-ease) both 0.1s;
+}
+.login-carte h2 {
+  font-size: 1.65rem;
+  font-weight: 800;
+  margin-bottom: 0.3rem;
+}
+.login-carte .intro {
+  color: var(--erp-texte-doux);
+  margin-bottom: 1.6rem;
+}
+
+.champ {
+  margin-bottom: 1.1rem;
+}
+.champ label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--erp-texte-2);
+  margin-bottom: 0.4rem;
+}
+.champ-boite {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.champ-boite > svg:first-child {
+  position: absolute;
+  left: 0.95rem;
+  color: var(--erp-texte-doux);
+  pointer-events: none;
+  transition: color 0.2s ease, transform 0.25s var(--erp-ease);
+}
+.champ-boite:focus-within > svg:first-child {
+  color: var(--erp-primaire-clair);
+  transform: scale(1.12);
+}
+.champ-boite input {
+  width: 100%;
+  padding: 0.85rem 2.9rem 0.85rem 2.8rem;
+  border-radius: 14px;
+  border: 1.5px solid var(--erp-bordure);
+  background: var(--erp-surface-2);
+  color: var(--erp-texte);
+  font-size: 0.98rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+.champ-boite input:focus {
+  outline: none;
+  background: var(--erp-surface);
+  border-color: var(--erp-primaire-clair);
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.18);
+}
+.oeil {
+  position: absolute;
+  right: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--erp-texte-doux);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.oeil:hover {
+  background: var(--erp-primaire-doux);
+  color: var(--erp-primaire);
+}
+
+.bouton-connexion {
+  position: relative;
+  width: 100%;
+  margin-top: 0.4rem;
+  padding: 0.95rem 1rem;
+  border: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  font-weight: 700;
+  font-size: 1rem;
+  color: #fff;
+  background: linear-gradient(135deg, #059669, #047857);
+  box-shadow: 0 10px 24px rgba(4, 120, 87, 0.35);
+  cursor: pointer;
+  transition: transform 0.25s var(--erp-ease), box-shadow 0.25s ease;
+}
+.bouton-connexion::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.3) 50%, transparent 70%);
+  transform: translateX(-120%);
+}
+.bouton-connexion:hover:not(:disabled)::after {
+  transform: translateX(120%);
+  transition: transform 0.8s ease;
+}
+.bouton-connexion:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 32px rgba(4, 120, 87, 0.45);
+}
+.bouton-connexion:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.bouton-connexion:disabled {
+  opacity: 0.8;
+  cursor: progress;
+}
+.bouton-connexion .anneau {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  animation: spin 0.7s linear infinite;
+}
+
+.login-erreur {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 0.95rem;
+  margin-bottom: 1.1rem;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--erp-danger);
+  background: color-mix(in srgb, var(--erp-danger) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--erp-danger) 25%, transparent);
+  animation: shake 0.45s ease;
+}
+
+.login-demo {
+  margin-top: 1.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px dashed var(--erp-bordure);
+}
+.login-demo > small {
+  display: block;
+  margin-bottom: 0.7rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--erp-texte-doux);
+}
+.demo-grille {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem;
+}
+.demo-puce {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 12px;
+  border: 1px solid var(--erp-bordure);
+  background: var(--erp-surface);
+  color: var(--erp-texte);
+  text-align: left;
+  cursor: pointer;
+  animation: fadeUp 0.5s var(--erp-ease) both;
+  animation-delay: calc(0.5s + var(--i, 0) * 60ms);
+  transition: transform 0.22s var(--erp-ease), border-color 0.2s ease, background-color 0.2s ease;
+}
+.demo-puce:hover {
+  transform: translateY(-2px);
+  border-color: var(--erp-primaire-clair);
+  background: var(--erp-primaire-doux);
+}
+.demo-puce.actif {
+  border-color: var(--erp-primaire-clair);
+  background: var(--erp-primaire-doux);
+}
+.demo-puce .avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  font-size: 0.78rem;
+}
+.demo-puce strong {
+  display: block;
+  font-size: 0.82rem;
+  line-height: 1.1;
+}
+.demo-puce small {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--erp-texte-doux);
+}
+
+@media (max-width: 991.98px) {
+  .login {
+    grid-template-columns: 1fr;
+  }
+  .login-visuel {
+    display: none;
+  }
+}
+@media (max-width: 420px) {
+  .demo-grille {
+    grid-template-columns: 1fr;
+  }
+  .login-carte {
+    padding: 1.6rem;
+  }
+}

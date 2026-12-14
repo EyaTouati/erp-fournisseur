@@ -2,7 +2,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { AuthProvider, useAuth } from './components/AuthContext'
 import { NotificationProvider } from './components/ui'
 import RouteProtegee from './components/RouteProtegee'
-import Menu from './components/Menu'
+import Layout from './components/Layout'
 import Login from './pages/Login'
 import Accueil from './pages/Accueil'
 import routesA from './pages/a/routesA'
@@ -13,12 +13,8 @@ import Integration from './pages/integration/Integration'
 
 function MiseEnPage({ children }) {
   const { user } = useAuth()
-  return (
-    <>
-      {user && <Menu />}
-      <main className={user ? 'container page' : ''}>{children}</main>
-    </>
-  )
+  if (!user) return <main className="plein-ecran">{children}</main>
+  return <Layout>{children}</Layout>
 }
 
 export default function App() {

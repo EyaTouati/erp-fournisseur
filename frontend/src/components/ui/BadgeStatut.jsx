@@ -1,5 +1,3 @@
-import { Badge } from 'react-bootstrap'
-
 // Couleur Bootstrap de chaque statut (dossier de référence, section 8.2)
 const COULEURS = {
   ACTIF: 'success', INACTIF: 'secondary',
@@ -13,7 +11,7 @@ const COULEURS = {
   OUVERT: 'danger', RESOLU: 'success', OUVERTE: 'danger', TRAITEE: 'success',
 }
 
-const LIBELLES = {
+export const LIBELLES = {
   ACTIF: 'Actif', INACTIF: 'Inactif',
   BROUILLON: 'Brouillon', SOUMISE: 'Soumise', ACCEPTEE: 'Acceptée', REFUSEE: 'Refusée',
   ENVOYEE: 'Envoyée', OFFRES_RECUES: 'Offres reçues', CLOTUREE: 'Clôturée',
@@ -25,14 +23,9 @@ const LIBELLES = {
   OUVERT: 'Ouvert', RESOLU: 'Résolu', OUVERTE: 'Ouverte', TRAITEE: 'Traitée',
 }
 
-/** <BadgeStatut statut="EN_ATTENTE_VALIDATION" /> */
+/** <BadgeStatut statut="EN_ATTENTE_VALIDATION" /> : pastille colorée avec point */
 export default function BadgeStatut({ statut }) {
   if (!statut) return null
   const couleur = COULEURS[statut] ?? 'secondary'
-  const texteSombre = couleur === 'warning' || couleur === 'info'
-  return (
-    <Badge bg={couleur} text={texteSombre ? 'dark' : undefined} className="badge-statut">
-      {LIBELLES[statut] ?? statut}
-    </Badge>
-  )
+  return <span className={`pastille pastille-${couleur}`}>{LIBELLES[statut] ?? statut}</span>
 }
