@@ -1,0 +1,319 @@
+/* ============================================================
+   Mise en page : menu latéral + zone de contenu
+   ============================================================ */
+
+:root {
+  --side-largeur: 272px;
+  --side-fond: #0a1a14;
+  --side-texte: #b6c9bf;
+  --side-bordure: rgba(255, 255, 255, 0.07);
+}
+[data-bs-theme='dark'] {
+  --side-fond: #07110d;
+}
+
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.plein-ecran {
+  min-height: 100vh;
+}
+
+.zone {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.contenu {
+  flex: 1;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2.25rem clamp(1rem, 3vw, 2.75rem) 4rem;
+}
+
+/* ---------- Menu latéral ---------- */
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  flex: 0 0 var(--side-largeur);
+  width: var(--side-largeur);
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(16, 185, 129, 0.22), transparent 45%),
+    var(--side-fond);
+  color: var(--side-texte);
+  border-right: 1px solid var(--side-bordure);
+  z-index: 1040;
+}
+
+.side-marque {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 1.5rem 1.25rem 1.25rem;
+  text-decoration: none;
+  color: #fff;
+}
+.side-marque:hover {
+  color: #fff;
+}
+.logo-erp {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  color: #052e1f;
+  background: linear-gradient(135deg, #6ee7b7, #10b981);
+  box-shadow: 0 6px 18px rgba(16, 185, 129, 0.45);
+  transition: transform 0.4s var(--erp-ease);
+}
+.side-marque:hover .logo-erp {
+  transform: rotate(-8deg) scale(1.06);
+}
+.side-marque strong {
+  display: block;
+  font-size: 0.98rem;
+  line-height: 1.1;
+}
+.side-marque small {
+  color: var(--side-texte);
+  font-size: 0.74rem;
+}
+
+.side-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.5rem 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.side-nav::-webkit-scrollbar {
+  width: 6px;
+}
+.side-nav::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+}
+
+.side-section {
+  margin: 1rem 0.6rem 0.35rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(182, 201, 191, 0.55);
+}
+
+.side-lien {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 12px;
+  color: var(--side-texte);
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 500;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.25s var(--erp-ease);
+  animation: slideIn 0.5s var(--erp-ease) both;
+  animation-delay: calc(var(--i, 0) * 35ms);
+}
+.side-lien svg {
+  flex: none;
+  transition: transform 0.25s var(--erp-ease), color 0.2s ease;
+}
+.side-lien:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: #fff;
+  transform: translateX(3px);
+}
+.side-lien:hover svg {
+  transform: scale(1.12);
+}
+.side-lien.active {
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.24), rgba(16, 185, 129, 0.08));
+  color: #fff;
+  font-weight: 600;
+}
+.side-lien.active svg {
+  color: #34d399;
+}
+.side-lien.active::before {
+  content: '';
+  position: absolute;
+  left: -0.9rem;
+  top: 22%;
+  bottom: 22%;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: #34d399;
+  animation: fadeIn 0.3s ease both;
+}
+
+.side-pied {
+  margin: 0.75rem;
+  padding: 0.85rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--side-bordure);
+}
+.side-utilisateur {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  color: #052e1f;
+  background: linear-gradient(135deg, #a7f3d0, #34d399);
+}
+.side-utilisateur strong {
+  display: block;
+  color: #fff;
+  font-size: 0.9rem;
+  line-height: 1.15;
+}
+.side-utilisateur small {
+  color: var(--side-texte);
+  font-size: 0.75rem;
+}
+.side-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+.side-bouton {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.5rem;
+  border-radius: 10px;
+  border: 1px solid var(--side-bordure);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--side-texte);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s var(--erp-ease);
+}
+.side-bouton:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  transform: translateY(-1px);
+}
+.side-bouton.icone {
+  flex: 0 0 42px;
+}
+.side-bouton:hover svg {
+  animation: pulseRing 0.8s ease-out;
+}
+
+/* ---------- Barre du haut (mobile) ---------- */
+.topbar-mobile {
+  display: none;
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--erp-surface);
+  border-bottom: 1px solid var(--erp-bordure);
+  backdrop-filter: blur(10px);
+}
+.topbar-mobile .bouton-menu {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid var(--erp-bordure);
+  background: var(--erp-surface);
+  color: var(--erp-texte);
+}
+.topbar-mobile strong {
+  font-size: 0.98rem;
+}
+.voile {
+  position: fixed;
+  inset: 0;
+  z-index: 1035;
+  background: rgba(3, 12, 8, 0.55);
+  backdrop-filter: blur(3px);
+  animation: fadeIn 0.25s ease both;
+}
+
+@media (max-width: 991.98px) {
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    transform: translateX(-102%);
+    transition: transform 0.4s var(--erp-ease);
+    box-shadow: var(--erp-ombre-2);
+  }
+  .sidebar.ouvert {
+    transform: none;
+  }
+  .topbar-mobile {
+    display: flex;
+  }
+  .contenu {
+    padding-top: 1.5rem;
+  }
+}
+
+/* ---------- En-tête de page ---------- */
+.page-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+.page-entete h1 {
+  font-size: clamp(1.4rem, 2.4vw, 1.85rem);
+  font-weight: 800;
+  margin: 0;
+}
+.page-entete h1::after {
+  content: '';
+  display: block;
+  width: 44px;
+  height: 4px;
+  margin-top: 0.55rem;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--erp-primaire-clair), transparent);
+  transform-origin: left;
+  animation: reglette 0.8s var(--erp-ease) both 0.15s;
+}
+@keyframes reglette {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.page-entete .sous-titre {
+  margin-top: 0.5rem;
+  color: var(--erp-texte-doux);
+  font-size: 0.92rem;
+}
