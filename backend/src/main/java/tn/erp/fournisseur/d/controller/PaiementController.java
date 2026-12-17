@@ -15,9 +15,7 @@ public class PaiementController {
 
     private final PaiementService service;
 
-    public PaiementController(PaiementService service) {
-        this.service = service;
-    }
+    public PaiementController(PaiementService service) { this.service = service; }
 
     @PostMapping("/factures/{id}/paiements")
     @ResponseStatus(HttpStatus.CREATED)
